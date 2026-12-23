@@ -1,0 +1,27 @@
+// Pulldown's additions to the app module. tool/setup.dart applies this from build.gradle(.kts),
+// so the generated Gradle files can stay exactly as your Flutter version made them.
+
+def youtubedl = "0.18.1"
+
+android {
+    defaultConfig {
+        minSdk = 29 // Android 10: lets us save to the gallery without a storage permission
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true // Python and ffmpeg must be unpacked to be runnable
+        }
+    }
+    buildTypes {
+        release {
+            // The engine finds classes by name; shrinking would strip them.
+            minifyEnabled = false
+            shrinkResources = false
+        }
+    }
+}
+
+dependencies {
+    implementation "io.github.junkfood02.youtubedl-android:library:$youtubedl"
+    implementation "io.github.junkfood02.youtubedl-android:ffmpeg:$youtubedl"
+}

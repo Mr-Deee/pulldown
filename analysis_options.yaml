@@ -1,0 +1,9 @@
+analyzer:
+  errors:
+    # Flutter 3.47+ is moving Material into its own package. The bundled copy still works,
+    # and using it keeps this project building on older Flutter versions too.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**

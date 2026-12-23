@@ -1,0 +1,19 @@
+name: pulldown
+description: Download videos from the web and social apps, straight from the share menu.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+# No third-party packages: the native side does the downloading.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

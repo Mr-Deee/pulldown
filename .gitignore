@@ -1,0 +1,14 @@
+.dart_tool/
+build/
+*.iml
+.idea/
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+
+# Downloaded by tool/ios_python.sh
+/ios/Python/Python.xcframework/
+/ios/Python/yt-dlp.zip
+/ios/Python/site/
+/ios/FFmpeg/
