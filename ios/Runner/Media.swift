@@ -16,7 +16,11 @@ enum Media {
 
   /// Adds a copy to the Photos library. Returns false if the person said no, or it failed.
   static func saveToPhotos(_ url: URL) async -> Bool {
-    let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+    // In the background (a shortcut running) iOS can't show the permission question.
+    let current = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+    let background = await MainActor.run { UIApplication.shared.applicationState == .background }
+    let status = current == .notDetermined && !background
+      ? await PHPhotoLibrary.requestAuthorization(for: .addOnly) : current
     guard status == .authorized || status == .limited else { return false }
     do {
       try await PHPhotoLibrary.shared().performChanges {

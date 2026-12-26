@@ -1,4 +1,5 @@
 import Flutter
+import Photos
 import QuickLook
 import UIKit
 
@@ -8,6 +9,8 @@ struct SavedFile: Codable {
   let name: String
   let mime: String
   let size: Int64
+  /// True when a copy went into the Photos library.
+  var photos: Bool? = false
 }
 
 struct Job: Codable {
@@ -162,10 +165,31 @@ final class PulldownCore: NSObject {
   @discardableResult
   func enqueue(url: String, spec: Spec) -> Bool {
     if jobs.contains(where: { $0.active && $0.url == url && $0.spec == spec }) { return false }
-    jobs.append(Job(id: UUID().uuidString, url: url, kind: spec.kind, height: spec.height, format: spec.format))
+    _ = start(url: url, spec: spec)
+    return true
+  }
+
+  /// Adds a download, or finds the same one already on its way. Returns its id.
+  func start(url: String, spec: Spec) -> String {
+    if let same = jobs.first(where: { $0.active && $0.url == url && $0.spec == spec }) { return same.id }
+    let job = Job(id: UUID().uuidString, url: url, kind: spec.kind, height: spec.height, format: spec.format)
+    jobs.append(job)
     changed()
     pump()
-    return true
+    return job.id
+  }
+
+  /// Waits until a download has finished, failed or been canceled, or `timeout` seconds pass.
+  /// Returns the job as it then is.
+  @MainActor
+  func wait(for id: String, timeout: TimeInterval) async -> Job? {
+    let deadline = Date().addingTimeInterval(timeout)
+    while Date() < deadline {
+      guard let job = jobs.first(where: { $0.id == id }) else { return nil }
+      if !job.active { return job }
+      try? await Task.sleep(nanoseconds: 300_000_000)
+    }
+    return jobs.first { $0.id == id }
   }
 
   /// Links handed over while the app wasn't able to take them directly.
@@ -342,10 +366,13 @@ final class PulldownCore: NSObject {
     }
     let output = unique(folder.appendingPathComponent(base).appendingPathExtension(file.pathExtension))
     try fm.moveItem(at: file, to: output)
-    if Media.mime(for: output).hasPrefix("video/") && Media.fitsPhotos(output) { _ = await Media.saveToPhotos(output) }
+    var inPhotos = false
+    if Media.mime(for: output).hasPrefix("video/") && Media.fitsPhotos(output) {
+      inPhotos = await Media.saveToPhotos(output)
+    }
     let size = (try? fm.attributesOfItem(atPath: output.path)[.size] as? Int64) ?? 0
     return SavedFile(uri: "Pulldown/" + output.lastPathComponent, name: output.lastPathComponent,
-                     mime: Media.mime(for: output), size: size)
+                     mime: Media.mime(for: output), size: size, photos: inPhotos)
   }
 
   /// The language code to ask the engine for, or "" for the original.
@@ -587,7 +614,11 @@ final class PulldownPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       do { try FileManager.default.copyItem(at: bundled, to: file) } catch {
         return result(FlutterError(code: "missing", message: "Couldn't prepare the shortcut.", details: nil))
       }
-      Presenter.share([file])
+      // The shortcut saves to Photos while Pulldown is in the background, where iOS can't ask.
+      Task {
+        _ = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        await MainActor.run { Presenter.share([file]) }
+      }
     case "setMaxItems":
       core.maxItems = args["value"] as? Int ?? 10
       core.refresh()

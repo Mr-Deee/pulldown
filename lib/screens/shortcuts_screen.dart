@@ -97,9 +97,11 @@ class ShortcutsScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(
-              'Add a ready-made "Download with Pulldown" shortcut to the Shortcuts app. It shows '
-              'in every share sheet, works with Siri and the Action Button, and downloads the '
-              'copied link when run on its own.',
+              'Like R Downloader: add the "Download with Pulldown" shortcut to the Shortcuts app, '
+              'then tap Share in TikTok, Instagram, Facebook, X, YouTube or any other app and pick '
+              'it. The video downloads without leaving the app you are in and goes to Photos. '
+              'Run from Siri or the Action Button, it downloads the link you copied. It uses '
+              '"When I share to Pulldown" above; set to "Ask me each time", it asks.',
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),

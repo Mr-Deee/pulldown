@@ -63,7 +63,22 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const PageTitle('Pulldown'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: Image.asset('assets/logo.png', width: 40, height: 40, semanticLabel: 'Pulldown logo'),
+              ),
+              const SizedBox(width: 12),
+              Semantics(
+                header: true,
+                child: Text('Pulldown', style: Theme.of(context).textTheme.headlineMedium),
+              ),
+            ],
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: TextField(

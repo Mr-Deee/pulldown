@@ -43,10 +43,13 @@ How the iPhone version differs:
 
 - **Share sheet:** tap Share in any app, then Pulldown (if it isn't listed, scroll the app row to the end, tap More
   and turn it on). Pick one of your shortcuts or a format; Pulldown opens and downloads it.
-- **Shortcuts app:** Shortcuts tab > **Add to Shortcuts app** installs a ready-made "Download with
-  Pulldown" shortcut (like R Downloader): it is in every share sheet, and run from Siri, the Action
-  Button or the home screen it downloads the copied link. Pulldown then asks which format. There is
-  also a "Download with Pulldown" action for building your own shortcuts.
+- **Shortcuts app (like R Downloader):** Shortcuts tab > **Add to Shortcuts app** installs a
+  ready-made "Download with Pulldown" shortcut. Share from any app, pick it, and it downloads in the
+  background with the "Download Video" action, without opening Pulldown, and saves to Photos. Run from
+  Siri, the Action Button or the home screen it takes the copied link. Downloads longer than iOS
+  allows in the background (about 25 seconds) offer to finish in Pulldown. The build signs this
+  shortcut (`tool/make_ios_shortcut.sh`), which needs the Mac to be signed in to iCloud. Both actions,
+  "Download Video" and "Download with Pulldown", are also there for building your own shortcuts.
 - **Where files go:** videos are added to Photos and kept in Files > On My iPhone > Pulldown; audio
   goes to Files only.
 - **Converting:** ffmpeg runs inside the app (FFmpegKit), so the same file types as on Android work:
@@ -69,6 +72,11 @@ How the iPhone version differs:
 | The shortcut offered to the Shortcuts app | `tool/make_ios_shortcut.sh` |
 | Share sheet entry | `ios/ShareExtension/ShareViewController.swift` |
 | Shortcuts app action | `ios/Runner/DownloadIntent.swift` |
+
+## Logo
+
+`tool/make_logo.swift` draws it (`swift tool/make_logo.swift icon.png 1024 full 1.3` for the iPhone
+icon); the Android icon is the same shapes in `android/app/src/main/res/drawable/ic_fg.xml`.
 
 ## Settings for files (both platforms)
 

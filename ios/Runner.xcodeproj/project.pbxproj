@@ -16,7 +16,6 @@
 		4137C0867E4D63755E69F34F /* Python.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FA8D199A6C4C7A845161E894 /* Python.xcframework */; };
 		4EC1CB4350818C947EC59A4C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9031A49426B257D37B6CF992 /* Foundation.framework */; };
 		507B17E085E2D7B34DBF43AA /* DownloadIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1631BD57195AAFF920657E38 /* DownloadIntent.swift */; };
-		5E6C822C0F07BD83D996A835 /* DownloadWithPulldown.signedshortcut in Resources */ = {isa = PBXBuildFile; fileRef = 8FE3F5BDF1B6A09AA18F42A3 /* DownloadWithPulldown.signedshortcut */; };
 		6110915AF5DF886881AC0AC8 /* ffmpegkit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 88AB282F8AFFAC695ECAA811 /* ffmpegkit.xcframework */; };
 		61E904A1B2D7A46D65F3682A /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53D5697AA305229A73D08CB /* ShareViewController.swift */; };
 		693068F8ACB83A4D73CA3A90 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C05D21DEEA35EBF3ED8F18A8 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -99,7 +98,6 @@
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7AFF0C8BAF56234C53D2C896 /* PyEngine.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PyEngine.h; sourceTree = "<group>"; };
 		88AB282F8AFFAC695ECAA811 /* ffmpegkit.xcframework */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = wrapper.xcframework; path = ffmpegkit.xcframework; sourceTree = "<group>"; };
-		8FE3F5BDF1B6A09AA18F42A3 /* DownloadWithPulldown.signedshortcut */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = DownloadWithPulldown.signedshortcut; sourceTree = "<group>"; };
 		9031A49426B257D37B6CF992 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		94BF760F4871DE3184F7B170 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -219,7 +217,6 @@
 				94BF760F4871DE3184F7B170 /* Runner.entitlements */,
 				30276F46229E0BBFEEE112F3 /* FFRunner.h */,
 				7846BAD0901CAE5BD493924C /* FFRunner.mm */,
-				8FE3F5BDF1B6A09AA18F42A3 /* DownloadWithPulldown.signedshortcut */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -289,6 +286,7 @@
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
+				A04DD6BDF1DBEF58FF2E915D /* Make Shortcut */,
 				B5B6D34F8C543A645D8E5099 /* Install Python */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				7BE057A740541650BF99B65C /* Embed Foundation Extensions */,
@@ -384,7 +382,6 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
-				5E6C822C0F07BD83D996A835 /* DownloadWithPulldown.signedshortcut in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -421,6 +418,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		A04DD6BDF1DBEF58FF2E915D /* Make Shortcut */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Make Shortcut";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The ready-made shortcut for the Shortcuts app; signed once and kept between builds.\ncache=\"$DERIVED_FILE_DIR/DownloadWithPulldown-$PRODUCT_BUNDLE_IDENTIFIER.signedshortcut\"\nif [ ! -f \"$cache\" ] || [ \"$PROJECT_DIR/../tool/make_ios_shortcut.sh\" -nt \"$cache\" ]; then\n  sh \"$PROJECT_DIR/../tool/make_ios_shortcut.sh\" \"$cache\" \"$PRODUCT_BUNDLE_IDENTIFIER\" \"$DEVELOPMENT_TEAM\" ||\n    echo \"warning: Could not sign the Shortcuts-app shortcut (is this Mac signed in to iCloud?)\"\nfi\n[ -f \"$cache\" ] && cp \"$cache\" \"$CODESIGNING_FOLDER_PATH/DownloadWithPulldown.signedshortcut\" || true\n";
 		};
 		B5B6D34F8C543A645D8E5099 /* Install Python */ = {
 			isa = PBXShellScriptBuildPhase;
